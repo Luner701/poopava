@@ -606,20 +606,30 @@ function updateProUI() {
   renderFeed();
 }
 
-// ─── PRO / STRIPE ─────────────────────────────────────────────────────────────
-function showProModal() { document.getElementById('modal-pro').classList.add('show'); }
+// ─── PRO / PAYMENT ────────────────────────────────────────────────────────────
+const PRO_MODAL_ORIGINAL = document.getElementById('modal-pro').querySelector('.modal').innerHTML;
+
+function showProModal() {
+  document.getElementById('modal-pro').querySelector('.modal').innerHTML = PRO_MODAL_ORIGINAL;
+  document.getElementById('modal-pro').classList.add('show');
+}
 
 function handleProCheckout(provider) {
-  closeModal('modal-pro');
   const url = provider === 'paypal' ? PAYPAL_PAY_LINK : REVOLUT_PAY_LINK;
   window.open(url, '_blank');
-  showToast('Opening payment page...');
-  // Demo: simulate pro activation after 3s (remove once you wire up real backend)
-  setTimeout(() => {
-    showToast('Demo: Pro activated! 💩👑');
-    isPro = true;
-    updateProUI();
-  }, 3000);
+  // After opening payment, show instructions to contact you
+  document.getElementById('modal-pro').innerHTML = `
+    <div class="pro-modal-header">💩👑</div>
+    <h3 style="text-align:center;">Almost there!</h3>
+    <p class="modal-sub" style="text-align:center;">Complete the €1 payment, then send a screenshot to <strong style="color:var(--accent)">robertogiar@gmail.com</strong> with your account email and we'll activate your Pro within 24h.</p>
+    <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:16px;margin:16px 0;text-align:center;">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Your account email</div>
+      <div style="font-family:'Space Mono',monospace;font-size:14px;color:var(--accent)">${currentUser?.email || 'sign in first'}</div>
+    </div>
+    <button class="btn btn-secondary" style="width:100%;justify-content:center;" onclick="closeModal('modal-pro')">
+      <i class="ti ti-check" aria-hidden="true"></i> Got it
+    </button>
+  `;
 }
 
 // ─── PHOTO ────────────────────────────────────────────────────────────────────
